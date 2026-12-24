@@ -1,4 +1,4 @@
-module drift
+module runrelic
 
 go 1.26.1
 

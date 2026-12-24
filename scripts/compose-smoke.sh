@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
-tool="$PWD/drift.exe"
+tool="$PWD/runrelic.exe"
 cd "$(mktemp -d)"
-export COMPOSE_PROJECT_NAME=driftci$$
+export COMPOSE_PROJECT_NAME=runrelicci$$
 trap 'docker compose down' EXIT
 printf 'services:\n  db:\n    image: alpine:3.21\n    command: ["sleep","120"]\n' > compose.yaml
 docker compose up -d

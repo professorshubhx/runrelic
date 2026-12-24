@@ -1,5 +1,5 @@
-/drift
-/drift.exe
+/runrelic
+/runrelic.exe
 /bin/
 *.test
 *.db

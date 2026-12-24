@@ -2,13 +2,13 @@ package app
 
 import (
 	"database/sql"
-	"drift/internal/diagnose"
-	"drift/internal/probe"
-	"drift/internal/runner"
-	"drift/internal/store"
 	"encoding/json"
 	"io"
 	"path/filepath"
+	"runrelic/internal/diagnose"
+	"runrelic/internal/probe"
+	"runrelic/internal/runner"
+	"runrelic/internal/store"
 	"strings"
 
 	"fmt"
@@ -19,13 +19,13 @@ import (
 func Run(d store.DB, p store.Project, args []string, capture bool) int {
 	id, err := d.Start(p, args)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "drift: cannot record run, continuing without tracking")
+		fmt.Fprintln(os.Stderr, "runrelic: cannot record run, continuing without tracking")
 		code, _ := runner.Run(args, os.Stderr)
 		return code
 	}
 	state := probe.Collect(p.Root, p.Dir, args[0])
 	if d.Capture(id, state) != nil {
-		fmt.Fprintln(os.Stderr, "drift: unable to record environment")
+		fmt.Fprintln(os.Stderr, "runrelic: unable to record environment")
 	}
 	start := time.Now()
 	var stream io.Writer = os.Stderr
@@ -48,16 +48,16 @@ func Run(d store.DB, p store.Project, args []string, capture bool) int {
 			_, err = d.Exec("INSERT INTO reports VALUES(?,?)", id, string(body))
 		}
 		if err != nil {
-			fmt.Fprintln(os.Stderr, "drift: unable to save diagnosis")
+			fmt.Fprintln(os.Stderr, "runrelic: unable to save diagnosis")
 		}
 	}
 	if d.Finish(id, status, code, elapsed) != nil {
-		fmt.Fprintln(os.Stderr, "drift: unable to save outcome")
+		fmt.Fprintln(os.Stderr, "runrelic: unable to save outcome")
 		return code
 	}
-	fmt.Fprintf(os.Stderr, "drift: run %d %s", id, status)
+	fmt.Fprintf(os.Stderr, "runrelic: run %d %s", id, status)
 	if status != "passed" {
-		fmt.Fprintf(os.Stderr, " | drift why --run %d", id)
+		fmt.Fprintf(os.Stderr, " | runrelic why --run %d", id)
 	}
 	fmt.Fprintln(os.Stderr)
 	return code
@@ -134,7 +134,7 @@ func Why(d store.DB, p store.Project, id int64, machine, fix bool) error {
 	}
 	for i, f := range report.Findings {
 		if !fix && i >= 3 {
-			fmt.Printf("%d more findings. See drift fix --run %d.\n", len(report.Findings)-3, r.ID)
+			fmt.Printf("%d more findings. See runrelic fix --run %d.\n", len(report.Findings)-3, r.ID)
 			break
 		}
 		fmt.Printf("\n%d. [%s] %s  %s\n   Check: %s\n", i+1, f.Level, f.ID, f.Evidence, f.Check)
@@ -151,7 +151,7 @@ func Why(d store.DB, p store.Project, id int64, machine, fix bool) error {
 		for _, u := range v.Unknown {
 			fmt.Println("Unavailable:", u.Key)
 		}
-		fmt.Printf("Full comparison: drift diff --from %d --to %d\n", r.Baseline, r.ID)
+		fmt.Printf("Full comparison: runrelic diff --from %d --to %d\n", r.Baseline, r.ID)
 	}
 	return nil
 }

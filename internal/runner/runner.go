@@ -28,7 +28,7 @@ func Run(args []string, stream io.Writer) (int, string) {
 				c = exec.Command(node, append([]string{script}, args[1:]...)...)
 				break
 			}
-			fmt.Fprintln(os.Stderr, "drift: batch shims unsupported. Use node.exe with a script path instead.")
+			fmt.Fprintln(os.Stderr, "runrelic: batch shims unsupported. Use node.exe with a script path instead.")
 			return 126, "launch-error"
 		}
 	}
@@ -38,12 +38,12 @@ func Run(args []string, stream io.Writer) (int, string) {
 	if stream != os.Stderr {
 		c.WaitDelay = time.Second
 	}
-	// Foreground console interrupts reach the child as well as Drift.
+	// Foreground console interrupts reach the child as well as RunRelic.
 	interrupt := make(chan os.Signal, 1)
 	signal.Notify(interrupt, os.Interrupt)
 	defer signal.Stop(interrupt)
 	if err := c.Start(); err != nil {
-		fmt.Fprintln(os.Stderr, "drift: cannot launch program")
+		fmt.Fprintln(os.Stderr, "runrelic: cannot launch program")
 		if errors.Is(err, exec.ErrNotFound) || os.IsNotExist(err) {
 			return 127, "launch-error"
 		}

@@ -17,10 +17,10 @@ jobs:
       - run: go mod verify
       - run: go vet ./...
       - run: go test ./...
-      - run: go build -o drift.exe ./cmd/drift
-      - run: ./drift.exe init
-      - run: ./drift.exe run -- npm --version
-      - run: ./drift.exe why --json
+      - run: go build -o runrelic.exe ./cmd/runrelic
+      - run: ./runrelic.exe init
+      - run: ./runrelic.exe run -- npm --version
+      - run: ./runrelic.exe why --json
       - if: runner.os == 'Linux'
         run: go test -race ./internal/...
       - name: Verify local installer

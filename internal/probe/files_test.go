@@ -27,22 +27,22 @@ func TestFiles(t *testing.T) {
 	write(sub, "package.json", `{"engines":{"node":">=20"}}`)
 	write(root, ".python-version", "3.11")
 	write(root, "requirements.txt", "pkg==1")
-	write(root, ".env.example", "export DRIFT_TEST_KEY =fake-secret\n# OMIT=1")
-	write(root, ".env", "DRIFT_TEST_KEY=fake-secret\nUNDECLARED=fake-secret")
-	t.Setenv("DRIFT_TEST_KEY", "fake-secret")
+	write(root, ".env.example", "export RUNRELIC_TEST_KEY =fake-secret\n# OMIT=1")
+	write(root, ".env", "RUNRELIC_TEST_KEY=fake-secret\nUNDECLARED=fake-secret")
+	t.Setenv("RUNRELIC_TEST_KEY", "fake-secret")
 	a := files(root, sub)
-	if a["node.pin"] != "20" || a["node.engines"] != ">=20" || a["python.pin"] != "3.11" || a["dotenv.DRIFT_TEST_KEY"] != "present" || a["shell.DRIFT_TEST_KEY"] != "present" || strings.Contains(fmt.Sprint(a), "fake-secret") || a["dotenv.UNDECLARED"] != "" {
+	if a["node.pin"] != "20" || a["node.engines"] != ">=20" || a["python.pin"] != "3.11" || a["dotenv.RUNRELIC_TEST_KEY"] != "present" || a["shell.RUNRELIC_TEST_KEY"] != "present" || strings.Contains(fmt.Sprint(a), "fake-secret") || a["dotenv.UNDECLARED"] != "" {
 		t.Fatal(a)
 	}
 	write(root, "requirements.txt", "pkg==2")
 	write(root, ".env", "")
 	write(sub, ".nvmrc", "lts/*")
 	b := files(root, sub)
-	if a["file.requirements.txt"] == b["file.requirements.txt"] || b["dotenv.DRIFT_TEST_KEY"] != "absent" || b["node.pin"] != "unknown" {
+	if a["file.requirements.txt"] == b["file.requirements.txt"] || b["dotenv.RUNRELIC_TEST_KEY"] != "absent" || b["node.pin"] != "unknown" {
 		t.Fatal(b)
 	}
 	write(root, ".env", strings.Repeat("X", 256<<10+1))
-	if files(root, sub)["dotenv.DRIFT_TEST_KEY"] != "unknown" {
+	if files(root, sub)["dotenv.RUNRELIC_TEST_KEY"] != "unknown" {
 		t.Fatal("oversize dotenv must be unknown")
 	}
 }

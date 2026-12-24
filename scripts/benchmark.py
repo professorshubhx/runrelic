@@ -1,4 +1,4 @@
-"""Run with Python 3 and Node.js on PATH. Uses an isolated Drift database."""
+"""Run with Python 3 and Node.js on PATH. Uses an isolated RunRelic database."""
 import os, sys, subprocess, tempfile, statistics, time, platform
 from pathlib import Path
 

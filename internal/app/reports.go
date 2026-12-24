@@ -1,12 +1,12 @@
 package app
 
 import (
-	"drift/internal/compare"
-	"drift/internal/probe"
-	"drift/internal/store"
 	"encoding/json"
 	"fmt"
 	"os"
+	"runrelic/internal/compare"
+	"runrelic/internal/probe"
+	"runrelic/internal/store"
 	"strconv"
 	"strings"
 	"text/tabwriter"

@@ -2,19 +2,19 @@ package main
 
 import (
 	"bytes"
-	"drift/internal/store"
 	"encoding/json"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runrelic/internal/store"
 	"runtime"
 	"strings"
 	"testing"
 )
 
 func TestMain(m *testing.M) {
-	if os.Getenv("DRIFT_TEST_CHILD") == "1" {
+	if os.Getenv("RUNRELIC_TEST_CHILD") == "1" {
 		if strings.HasPrefix(filepath.Base(os.Args[0]), "node") {
 			if os.Args[1] == "--version" {
 				fmt.Println(os.Getenv("TEST_VERSION"))
@@ -36,7 +36,7 @@ func TestWorkflow(t *testing.T) {
 	for _, k := range []string{"HOME", "APPDATA", "XDG_CONFIG_HOME"} {
 		t.Setenv(k, config)
 	}
-	t.Setenv("DRIFT_TEST_CHILD", "1")
+	t.Setenv("RUNRELIC_TEST_CHILD", "1")
 	t.Setenv("PATH", root)
 	exe, _ := os.Executable()
 	node := filepath.Join(root, "node")
@@ -89,7 +89,7 @@ func TestWorkflow(t *testing.T) {
 			t.Fatal(r)
 		}
 	}
-	for name, body := range map[string]string{".env.example": "DRIFT_CHECK=", ".env": "DRIFT_CHECK=fake-secret"} {
+	for name, body := range map[string]string{".env.example": "RUNRELIC_CHECK=", ".env": "RUNRELIC_CHECK=fake-secret"} {
 		if err := os.WriteFile(filepath.Join(root, name), []byte(body), 0600); err != nil {
 			t.Fatal(err)
 		}
@@ -104,7 +104,7 @@ func TestWorkflow(t *testing.T) {
 	call(0, "snapshot", "after")
 	for _, to := range []string{"name:after", "3"} {
 		out := call(0, "diff", "--from", "name:before", "--to", to, "--json")
-		if !json.Valid([]byte(out)) || !strings.Contains(out, "dotenv.DRIFT_CHECK") || strings.Contains(out, "fake-secret") {
+		if !json.Valid([]byte(out)) || !strings.Contains(out, "dotenv.RUNRELIC_CHECK") || strings.Contains(out, "fake-secret") {
 			t.Fatal(out)
 		}
 	}
@@ -124,9 +124,9 @@ func TestWorkflow(t *testing.T) {
 	if read().Status != "passed" || read("--run", "2").Baseline != 1 {
 		t.Fatal("history changed")
 	}
-	call(127, "run", "--", "drift-no-such-executable")
+	call(127, "run", "--", "runrelic-no-such-executable")
 	dir, _ := os.UserConfigDir()
-	data, err := os.ReadFile(filepath.Join(dir, "drift", "history.db"))
+	data, err := os.ReadFile(filepath.Join(dir, "runrelic", "history.db"))
 	if err != nil || bytes.Contains(data, []byte("fake-secret")) {
 		t.Fatal("database privacy check", err)
 	}
