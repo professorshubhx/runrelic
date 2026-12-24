@@ -1,5 +1,12 @@
 name: Go
-on: [push, pull_request]
+on:
+  workflow_dispatch:
+  push:
+    paths-ignore:
+      - 'README.md'
+  pull_request:
+    paths-ignore:
+      - 'README.md'
 permissions:
   contents: read
 jobs:
