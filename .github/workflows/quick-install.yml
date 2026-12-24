@@ -33,3 +33,34 @@ jobs:
           runrelic init
           runrelic run -- /usr/bin/true
           runrelic why --json | python3 -c 'import json,sys; assert json.load(sys.stdin)["run"]["status"]=="passed"'
+      - name: Verify README install and diagnosis in macOS Zsh
+        shell: /bin/zsh -e {0}
+        run: |
+          set -eu
+          sw_vers
+          uname -m
+          export HOME="$(mktemp -d)"
+          cd "$HOME"
+          curl -fsSL https://raw.githubusercontent.com/professorshubhx/runrelic/c77b99c913d4b01ed4593308b684d77ec3e898a3/scripts/quick-install.sh -o quick-install.sh &&
+            sh quick-install.sh &&
+            export PATH="$HOME/.local/bin:$PATH" &&
+            runrelic --version
+          test "$(command -v runrelic)" = "$HOME/.local/bin/runrelic"
+          file "$HOME/.local/bin/runrelic"
+          echo 'export PATH="$HOME/.local/bin:$PATH"' > "$HOME/.zshrc"
+          /bin/zsh -ic 'runrelic --version'
+          mkdir 'sample project'
+          cd 'sample project'
+          runrelic init
+          echo 'API_URL=' > .env.example
+          export API_URL=https://example.invalid
+          runrelic run -- printenv API_URL
+          unset API_URL
+          rc=0
+          runrelic run -- printenv API_URL || rc=$?
+          test "$rc" -eq 1
+          runrelic why
+          runrelic why --json | grep -F ENV_MISSING
+          runrelic fix
+          export API_URL=https://example.invalid
+          runrelic run -- printenv API_URL
