@@ -1,0 +1,35 @@
+name: macOS quick install
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/quick-install.sh
+      - .github/workflows/quick-install.yml
+permissions:
+  contents: read
+jobs:
+  quick-install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install published binary and verify a working baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          uname -sm
+          export HOME="$(mktemp -d)"
+          sh scripts/quick-install.sh
+          export PATH="$HOME/.local/bin:$PATH"
+          test "$(command -v runrelic)" = "$HOME/.local/bin/runrelic"
+          test "$(runrelic --version)" = "runrelic v0.1.0"
+          cd "$HOME"
+          runrelic init
+          runrelic run -- /usr/bin/true
+          runrelic why --json | python3 -c 'import json,sys; assert json.load(sys.stdin)["run"]["status"]=="passed"'
