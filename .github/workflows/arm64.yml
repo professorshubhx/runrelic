@@ -1,0 +1,72 @@
+name: Native ARM64
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/quick-install.*
+      - .github/workflows/arm64.yml
+      - '**/*.go'
+      - go.mod
+      - go.sum
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04-arm, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          architecture: arm64
+      - name: Verify Linux ARM64 quick install and baseline
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          uname -sm
+          test "$(uname -m)" = aarch64
+          test "$(go env GOHOSTARCH)" = arm64
+          export HOME="$(mktemp -d)"
+          sh scripts/quick-install.sh
+          export PATH="$HOME/.local/bin:$PATH"
+          test "$(command -v runrelic)" = "$HOME/.local/bin/runrelic"
+          readelf -h "$(command -v runrelic)" | grep 'Machine:.*AArch64'
+          test "$(runrelic --version)" = 'runrelic v0.1.0'
+          cd "$HOME"
+          runrelic init
+          runrelic run -- /usr/bin/true
+          runrelic why --json | python3 -c 'import json,sys; assert json.load(sys.stdin)["run"]["status"]=="passed"'
+      - name: Verify Windows ARM64 quick install and baseline
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $arch = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture
+          Write-Host "Windows $arch, process $env:PROCESSOR_ARCHITECTURE"
+          if ("$arch" -ne 'Arm64' -or (go env GOHOSTARCH) -ne 'arm64') { throw 'Expected native ARM64' }
+          ./scripts/quick-install.ps1
+          $env:Path = "$HOME\.local\bin;$env:Path"
+          $file = (Get-Command runrelic.exe).Source
+          if ($file -ne "$HOME\.local\bin\runrelic.exe") { throw 'Unexpected install path' }
+          $bytes = [IO.File]::ReadAllBytes($file)
+          $pe = [BitConverter]::ToInt32($bytes, 60)
+          if ([BitConverter]::ToUInt16($bytes, $pe + 4) -ne 0xAA64) { throw 'Expected ARM64 PE' }
+          Write-Host 'Verified ARM64 PE'
+          if ((runrelic --version) -ne 'runrelic v0.1.0') { throw 'Unexpected version' }
+          Set-Location $env:RUNNER_TEMP
+          runrelic init
+          runrelic run -- cmd.exe /c exit 0
+          $report = runrelic why --json | ConvertFrom-Json
+          if ($report.run.status -ne 'passed') { throw 'Missing successful baseline' }
+      - run: go version
+      - run: go mod verify
+      - run: go vet ./...
+      - run: go test -count=1 ./...
