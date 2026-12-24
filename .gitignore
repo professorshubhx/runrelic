@@ -1,0 +1,9 @@
+/drift
+/drift.exe
+/bin/
+*.test
+*.db
+*.db-*
+/dist/
+.env
+.env.local

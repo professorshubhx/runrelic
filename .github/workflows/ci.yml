@@ -1,0 +1,29 @@
+name: Go
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go mod verify
+      - run: go vet ./...
+      - run: go test ./...
+      - run: go build -o drift.exe ./cmd/drift
+      - run: ./drift.exe init
+      - run: ./drift.exe run -- npm --version
+      - run: ./drift.exe why --json
+      - if: runner.os == 'Linux'
+        run: go test -race ./internal/...
+      - name: Verify local installer
+        run: python scripts/test_install.py
+      - if: runner.os == 'Linux'
+        run: docker compose version && bash scripts/compose-smoke.sh
