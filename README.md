@@ -207,6 +207,10 @@ go build -o runrelic ./cmd/runrelic
 
 On Windows use `go build -o runrelic.exe ./cmd/runrelic` and `.\runrelic.exe --version`. To benchmark 50 warm pairs with Node.js and Python 3 installed, run `python scripts/benchmark.py ./runrelic` with the appropriate executable path.
 
+## Run CI manually
+
+Maintainers can open [Actions → Go](https://github.com/professorshubhx/runrelic/actions/workflows/ci.yml), choose **Run workflow**, select a branch and start the Windows, Linux and macOS checks. Pushes and pull requests that change only this README skip the full suite. To retry a cancelled runner job, open the original run and use **Re-run jobs**.
+
 ## Feedback and license
 
 [Report an issue](https://github.com/professorshubhx/runrelic/issues) with your OS, architecture, version, sanitized reproduction and expected behavior. Review paths, key names and service names before sharing. Never attach a live history database.
