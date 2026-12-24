@@ -1,64 +1,117 @@
 # RunRelic
 
-**It worked yesterday. What changed?** RunRelic compares a failed command with its last successful run in the same directory. It highlights changes to runtimes, dependencies, environment keys, Git state and Docker Compose services.
+**It worked yesterday. What changed?** RunRelic remembers your environment when a command succeeds. If that command fails later, `runrelic why` shows what changed and suggests where to look.
 
-RunRelic stores history locally. It only tracks commands you wrap, and `runrelic fix` prints suggestions without executing them.
+[Install](#install) · [Watch the demo](#watch-the-demo) · [Try it](#try-it) · [Commands](#commands) · [Privacy](#privacy-and-cleanup)
 
-## Try it in a project
+## Install
 
-After [installation](#install), open a trusted project with a working test command. This example uses npm.
+Pick the terminal you use. **For Kali or Ubuntu in WSL, use the Linux instructions inside WSL.** You don't need Go, an account or administrator access.
+
+The [shell installer](scripts/quick-install.sh) and [PowerShell installer](scripts/quick-install.ps1) download RunRelic **v0.1.0 beta** for AMD64 or ARM64. They verify the binary against a pinned SHA-256 checksum and replace any existing RunRelic executable in your user bin folder. Review the script before running it. The binaries are unsigned.
+
+### Linux, WSL and macOS
+
+Paste this block into Bash or Zsh. It requires `curl`.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/professorshubhx/runrelic/c77b99c913d4b01ed4593308b684d77ec3e898a3/scripts/quick-install.sh -o quick-install.sh &&
+  sh quick-install.sh &&
+  export PATH="$HOME/.local/bin:$PATH" &&
+  runrelic --version
+```
+
+To keep the command available in new terminals, add this line once to `~/.bashrc` for Bash or `~/.zshrc` for Zsh.
+
+```sh
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+### Windows PowerShell
+
+```powershell
+$url = 'https://raw.githubusercontent.com/professorshubhx/runrelic/c77b99c913d4b01ed4593308b684d77ec3e898a3/scripts/quick-install.ps1'
+Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile .\quick-install.ps1 -ErrorAction Stop
+.\quick-install.ps1
+$env:Path = "$HOME\.local\bin;$env:Path"
+runrelic --version
+```
+
+For future terminals, add `%USERPROFILE%\.local\bin` to your **user** Path in Windows Environment Variables. If your computer blocks scripts, use the manual option below.
+
+**Expected result** — `runrelic v0.1.0`
+
+<details>
+<summary>Manual download, troubleshooting and uninstall</summary>
+
+Get the binary and `checksums.txt` from the [v0.1.0 release](https://github.com/professorshubhx/runrelic/releases/tag/v0.1.0). Use `amd64` for Intel or AMD x64 and `arm64` for Apple silicon or ARM64 PCs. Select `linux` for WSL, `darwin` for macOS and `windows` for Windows.
+
+Compare the file's SHA-256 with its entry in `checksums.txt` using `sha256sum` on Linux, `shasum -a 256` on macOS or `Get-FileHash` in PowerShell. Stop if they differ. Rename the verified file to `runrelic` or `runrelic.exe`, move it to a folder on PATH and run `chmod +x runrelic` in that folder on Linux or macOS.
+
+- **Command not found?** Try `~/.local/bin/runrelic --version` or PowerShell's `& "$HOME\.local\bin\runrelic.exe" --version`. If that works, check PATH.
+- **Already downloaded the release installers?** The older `install.sh` and `install.ps1` expect the original binary and `checksums.txt` beside the script. The quick installers above fetch the binary for you.
+- **Uninstall** by removing the executable. Your history stays on disk. See [privacy and cleanup](#privacy-and-cleanup) to remove project records first.
+
+</details>
+
+## Watch the demo
+
+See a successful run, a missing environment variable and the recovery in Kali WSL. This silent terminal walkthrough shortens the output for readability.
+
+[![RunRelic installation and first diagnosis in Kali WSL](docs/quickstart.gif)](docs/quickstart.mp4)
+
+[Download the MP4](https://raw.githubusercontent.com/professorshubhx/runrelic/main/docs/quickstart.mp4)
+
+## Try it
+
+In a trusted project, register the folder once and wrap a command that normally works. Replace `npm test` with your own command, such as `python -m pytest`.
 
 ```sh
 runrelic init
 runrelic run -- npm test
 ```
 
-The first successful run establishes a baseline. Run the same command through RunRelic each time you test. If it fails, investigate with these commands.
+Repeat the same wrapped command after a change. If it fails, use these two commands.
 
 ```sh
 runrelic why
-runrelic diff
 runrelic fix
 ```
 
-For example, if your project pins Node 20 and your shell switches to Node 22, you might see this finding.
+**RunRelic only observes commands you wrap.** The first success gives it a reference point. `fix` prints a checklist and leaves your system unchanged.
 
-```text
-1. [plausible] NODE_PIN  Node 22.4.0 conflicts with node.pin 20.
-   Check: Run node --version and verify the project requirement.
-```
+<details>
+<summary>Reproduce the video without an existing project (Linux, WSL or macOS)</summary>
 
-A mismatch may predate the failure. Check the evidence before changing your environment.
-
-## Install
-
-For the **v0.1.0 beta**, use the [releases page](https://github.com/professorshubhx/runrelic/releases) when the assets are available. You can also [build from source](#build-from-source).
-
-Download **three files** from the same release into one folder. Keep the original names. Choose `amd64` for Intel or AMD x64 and `arm64` for Apple silicon or Windows and Linux on ARM64.
-
-| Platform | Binary (replace ARCH) | Installer | Checksum file |
-|---|---|---|---|
-| Windows | `runrelic_0.1.0_windows_ARCH.exe` | `install.ps1` | `checksums.txt` |
-| macOS | `runrelic_0.1.0_darwin_ARCH` | `install.sh` | `checksums.txt` |
-| Linux | `runrelic_0.1.0_linux_ARCH` | `install.sh` | `checksums.txt` |
-
-Review the installer and run it from the download folder. The binaries are unsigned. The installer checks the binary against the supplied SHA-256 checksum, so use a trusted source for both.
-
-**Windows PowerShell**
-
-```powershell
-.\install.ps1
-& "$HOME\.local\bin\runrelic.exe" --version
-```
-
-**macOS and Linux**
+Open a fresh terminal with RunRelic on PATH. The first block creates a temporary project and a fictional URL. Only use this example with dummy values because `printenv` prints the value.
 
 ```sh
-sh ./install.sh
-"$HOME/.local/bin/runrelic" --version
+cd "$(mktemp -d)" || exit
+runrelic init
+echo 'API_URL=' > .env.example
+export API_URL=https://example.invalid
+runrelic run -- printenv API_URL
 ```
 
-Expect `runrelic v0.1.0`. Add `$HOME/.local/bin` to your PATH to use the short command. Both installers accept the source and destination directories as positional arguments and replace an existing executable. Removing the executable leaves your history intact.
+Now remove the key and repeat the command. This run **should fail**.
+
+```sh
+unset API_URL
+runrelic run -- printenv API_URL
+runrelic why
+```
+
+Look for `ENV_MISSING` and `shell.API_URL was present and is now absent.` Restore the key and check again.
+
+```sh
+runrelic fix
+export API_URL=https://example.invalid
+runrelic run -- printenv API_URL
+```
+
+The third run should pass. Close the demo terminal to discard the shell changes. The temporary folder and local history remain available for inspection.
+
+</details>
 
 ## Commands
 
