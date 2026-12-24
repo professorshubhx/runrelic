@@ -1,8 +1,12 @@
 # RunRelic
 
+[![Cross-platform CI](https://github.com/professorshubhx/runrelic/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/professorshubhx/runrelic/actions/workflows/ci.yml)
+[![Native ARM64](https://github.com/professorshubhx/runrelic/actions/workflows/arm64.yml/badge.svg?branch=main)](https://github.com/professorshubhx/runrelic/actions/workflows/arm64.yml)
+[![macOS quick install](https://github.com/professorshubhx/runrelic/actions/workflows/quick-install.yml/badge.svg?branch=main)](https://github.com/professorshubhx/runrelic/actions/workflows/quick-install.yml)
+
 **It worked yesterday. What changed?** RunRelic remembers your environment when a command succeeds. If that command fails later, `runrelic why` shows what changed and suggests where to look.
 
-[Install](#install) · [Watch the demo](#watch-the-demo) · [Try it](#try-it) · [Commands](#commands) · [Privacy](#privacy-and-cleanup)
+[Install](#install) · [Compatibility](#compatibility) · [Watch the demo](#watch-the-demo) · [Try it](#try-it) · [Commands](#commands) · [Privacy](#privacy-and-cleanup)
 
 ## Install
 
@@ -53,6 +57,18 @@ Compare the file's SHA-256 with its entry in `checksums.txt` using `sha256sum` o
 - **Uninstall** by removing the executable. Your history stays on disk. See [privacy and cleanup](#privacy-and-cleanup) to remove project records first.
 
 </details>
+
+## Compatibility
+
+RunRelic **v0.1.0 beta** was installed and run natively on all six targets below. Each check verified the installed version and recorded a successful command.
+
+| Operating system | AMD64 (x86-64) | ARM64 |
+|---|---|---|
+| Windows | ✅ Verified | ✅ Verified |
+| Linux (including Kali WSL on x86-64) | ✅ Verified | ✅ Verified |
+| macOS | ✅ Verified (Intel) | ✅ Verified (Apple silicon) |
+
+The badges above track current workflows on `main`. For the recorded test results, see [cross-platform CI](https://github.com/professorshubhx/runrelic/actions/runs/51597151449), [Windows and Linux ARM64](https://github.com/professorshubhx/runrelic/actions/runs/51597151253) and [both macOS installers](https://github.com/professorshubhx/runrelic/actions/runs/51596282565).
 
 ## Watch the demo
 
